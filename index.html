@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚾ Baseball Pitch Tracker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a5f2a 0%, #0d3d16 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #a8e6cf;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            color: #1a5f2a;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .input-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #1a5f2a;
+        }
+        
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #1a5f2a;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0d3d16;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+            margin-left: 10px;
+        }
+        
+        .btn-secondary:hover {
+            background: #ccc;
+        }
+        
+        .btn-add {
+            background: #2196F3;
+            color: white;
+            margin-top: 10px;
+        }
+        
+        .btn-add:hover {
+            background: #1976D2;
+        }
+        
+        .quick-add {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        
+        .quick-btn {
+            padding: 8px 16px;
+            border: 2px solid #1a5f2a;
+            background: white;
+            color: #1a5f2a;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .quick-btn:hover {
+            background: #1a5f2a;
+            color: white;
+        }
+        
+        .quick-btn.ball {
+            border-color: #2196F3;
+            color: #2196F3;
+        }
+        
+        .quick-btn.ball:hover {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .quick-btn.strike {
+            border-color: #f44336;
+            color: #f44336;
+        }
+        
+        .quick-btn.strike:hover {
+            background: #f44336;
+            color: white;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-box.highlight {
+            background: linear-gradient(135deg, #1a5f2a 0%, #2e7d32 100%);
+            color: white;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #1a5f2a;
+        }
+        
+        .stat-box.highlight .stat-value {
+            color: white;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .stat-box.highlight .stat-label {
+            color: #a8e6cf;
+        }
+        
+        .at-bats-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .at-bat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .at-bat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .at-bat-number {
+            font-weight: 600;
+            color: #1a5f2a;
+            min-width: 50px;
+        }
+        
+        .at-bat-pitches {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            letter-spacing: 3px;
+        }
+        
+        .pitch-B { color: #2196F3; }
+        .pitch-S { color: #f44336; }
+        .pitch-F { color: #ff9800; }
+        .pitch-X { color: #4caf50; }
+        .pitch-K { color: #9c27b0; }
+        
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 5px;
+        }
+        
+        .delete-btn:hover {
+            color: #f44336;
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9em;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+        
+        .current-count {
+            background: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            font-family: 'Courier New', monospace;
+            font-size: 1.5em;
+            margin: 10px 0;
+        }
+        
+        .image-upload {
+            border: 3px dashed #ccc;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .image-upload:hover {
+            border-color: #1a5f2a;
+            background: #f9fff9;
+        }
+        
+        .image-upload input {
+            display: none;
+        }
+        
+        #preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+        
+        .help-text {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 8px;
+        }
+        
+        .tab-container {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            background: #e0e0e0;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #1a5f2a;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚾ Baseball Pitch Tracker</h1>
+        <p class="subtitle">Track First Strike % & 1-1 Count Statistics</p>
+        
+        <!-- Input Section -->
+        <div class="card">
+            <div class="tab-container">
+                <button class="tab active" onclick="switchTab('manual')">Manual Entry</button>
+                <button class="tab" onclick="switchTab('bulk')">Bulk Import</button>
+                <button class="tab" onclick="switchTab('image')">Image Upload</button>
+            </div>
+            
+            <!-- Manual Entry Tab -->
+            <div id="manual-tab" class="tab-content active">
+                <h2>📝 Add At-Bat</h2>
+                <div class="input-group">
+                    <label>Current Sequence:</label>
+                    <input type="text" id="current-sequence" placeholder="Click buttons or type: BSSFX" readonly>
+                    <div class="current-count" id="count-display">Count: 0-0</div>
+                </div>
+                
+                <div class="quick-add">
+                    <button class="quick-btn ball" onclick="addPitch('B')">B (Ball)</button>
+                    <button class="quick-btn strike" onclick="addPitch('S')">S (Strike)</button>
+                    <button class="quick-btn strike" onclick="addPitch('F')">F (Foul)</button>
+                    <button class="quick-btn" onclick="addPitch('X')">X (In Play)</button>
+                    <button class="quick-btn strike" onclick="addPitch('K')">K (Strikeout)</button>
+                    <button class="btn-secondary" onclick="undoPitch()">↩ Undo</button>
+                    <button class="btn-secondary" onclick="clearSequence()">Clear</button>
+                </div>
+                
+                <button class="btn btn-add" onclick="addAtBat()">+ Add At-Bat</button>
+                
+                <div class="legend">
+                    <div class="legend-item"><span class="legend-color" style="background:#2196F3">B</span> Ball</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#f44336">S</span> Strike</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#ff9800">F</span> Foul</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#4caf50">X</span> In Play</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#9c27b0">K</span> Strikeout</div>
+                </div>
+            </div>
+            
+            <!-- Bulk Import Tab -->
+            <div id="bulk-tab" class="tab-content">
+                <h2>📋 Bulk Import</h2>
+                <div class="input-group">
+                    <label>Enter pitch sequences (one per line):</label>
+                    <textarea id="bulk-input" placeholder="SBFX&#10;BSX&#10;BSBBX&#10;SSK&#10;BSFFS"></textarea>
+                    <p class="help-text">Each line = one at-bat. Use B, S, F, X, K for pitches.</p>
+                </div>
+                <button class="btn btn-primary" onclick="importBulk()">Import Sequences</button>
+            </div>
+            
+            <!-- Image Upload Tab -->
+            <div id="image-tab" class="tab-content">
+                <h2>📷 Upload Data Sheet</h2>
+                <div class="image-upload" onclick="document.getElementById('image-input').click()">
+                    <input type="file" id="image-input" accept="image/*" onchange="handleImageUpload(event)">
+                    <p>📤 Click to upload or drag & drop</p>
+                    <p class="help-text">Supports: JPG, PNG, PDF images of pitch charts</p>
+                </div>
+                <img id="preview-image" style="display:none">
+                <p class="help-text" style="margin-top:15px">
+                    <strong>Note:</strong> Image OCR requires server-side processing. 
+                    For best results, use the manual entry or bulk import options, 
+                    or use the Python script for image analysis.
+                </p>
+            </div>
+        </div>
+        
+        <!-- At-Bats List -->
+        <div class="card">
+            <h2>📊 Recorded At-Bats</h2>
+            <div class="at-bats-list" id="at-bats-list">
+                <p style="padding: 20px; text-align: center; color: #999;">No at-bats recorded yet</p>
+            </div>
+            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="calculateStats()">Calculate Stats</button>
+                <button class="btn btn-secondary" onclick="clearAll()">Clear All</button>
+                <button class="btn btn-secondary" onclick="loadSampleData()">Load Sample Data</button>
+            </div>
+        </div>
+        
+        <!-- Statistics Display -->
+        <div class="card" id="stats-card" style="display:none">
+            <h2>📈 Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-box highlight">
+                    <div class="stat-value" id="first-strike-pct">0%</div>
+                    <div class="stat-label">First Strike %</div>
+                </div>
+                <div class="stat-box highlight">
+                    <div class="stat-value" id="one-one-pct">0%</div>
+                    <div class="stat-label">1-1 Count Strike %</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="total-pitches">0</div>
+                    <div class="stat-label">Total Pitches</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="overall-strike-pct">0%</div>
+                    <div class="stat-label">Overall Strike %</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="total-balls">0</div>
+                    <div class="stat-label">Total Balls</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="total-strikes">0</div>
+                    <div class="stat-label">Total Strikes</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; padding: 15px; background: #f5f5f5; border-radius: 8px;">
+                <h3 style="margin-bottom: 10px;">📋 Detailed Breakdown</h3>
+                <p id="detail-first-strike"></p>
+                <p id="detail-one-one"></p>
+                <p id="detail-at-bats"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let atBats = [];
+        let currentSequence = [];
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+        
+        function addPitch(pitch) {
+            currentSequence.push(pitch);
+            updateSequenceDisplay();
+        }
+        
+        function undoPitch() {
+            currentSequence.pop();
+            updateSequenceDisplay();
+        }
+        
+        function clearSequence() {
+            currentSequence = [];
+            updateSequenceDisplay();
+        }
+        
+        function updateSequenceDisplay() {
+            document.getElementById('current-sequence').value = currentSequence.join('');
+            
+            // Calculate current count
+            let balls = 0, strikes = 0;
+            for (let pitch of currentSequence) {
+                if (pitch === 'B') balls++;
+                else if (pitch === 'S' || pitch === 'K') strikes++;
+                else if (pitch === 'F' && strikes < 2) strikes++;
+            }
+            document.getElementById('count-display').textContent = `Count: ${balls}-${strikes}`;
+        }
+        
+        function addAtBat() {
+            if (currentSequence.length === 0) {
+                alert('Please add at least one pitch!');
+                return;
+            }
+            
+            atBats.push([...currentSequence]);
+            currentSequence = [];
+            updateSequenceDisplay();
+            renderAtBats();
+        }
+        
+        function removeAtBat(index) {
+            atBats.splice(index, 1);
+            renderAtBats();
+        }
+        
+        function renderAtBats() {
+            const list = document.getElementById('at-bats-list');
+            
+            if (atBats.length === 0) {
+                list.innerHTML = '<p style="padding: 20px; text-align: center; color: #999;">No at-bats recorded yet</p>';
+                return;
+            }
+            
+            list.innerHTML = atBats.map((ab, i) => `
+                <div class="at-bat-item">
+                    <span class="at-bat-number">AB ${i + 1}</span>
+                    <span class="at-bat-pitches">${ab.map(p => 
+                        `<span class="pitch-${p}">${p}</span>`
+                    ).join(' ')}</span>
+                    <button class="delete-btn" onclick="removeAtBat(${i})">🗑️</button>
+                </div>
+            `).join('');
+        }
+        
+        function importBulk() {
+            const input = document.getElementById('bulk-input').value.trim();
+            if (!input) {
+                alert('Please enter some pitch sequences!');
+                return;
+            }
+            
+            const lines = input.split('\n').filter(l => l.trim());
+            const validPitches = new Set(['B', 'S', 'F', 'X', 'K', 'T', 'O', 'H']);
+            
+            for (let line of lines) {
+                const pitches = line.toUpperCase().split('').filter(c => validPitches.has(c));
+                // Normalize
+                const normalized = pitches.map(p => {
+                    if (p === 'T') return 'S';
+                    if (p === 'H' || p === 'O') return 'X';
+                    return p;
+                });
+                if (normalized.length > 0) {
+                    atBats.push(normalized);
+                }
+            }
+            
+            document.getElementById('bulk-input').value = '';
+            renderAtBats();
+            alert(`Imported ${lines.length} at-bats!`);
+        }
+        
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('preview-image');
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+                
+                alert('Image uploaded! For OCR analysis, please use the Python script. You can manually enter the data you see in the image using the Manual Entry or Bulk Import tabs.');
+            }
+        }
+        
+        function calculateStats() {
+            if (atBats.length === 0) {
+                alert('Please add some at-bats first!');
+                return;
+            }
+            
+            let stats = {
+                totalPitches: 0,
+                totalBalls: 0,
+                totalStrikes: 0,
+                firstPitchStrikes: 0,
+                firstPitchTotal: 0,
+                count11Strikes: 0,
+                count11Total: 0
+            };
+            
+            for (let ab of atBats) {
+                stats.totalPitches += ab.length;
+                
+                // Count balls and strikes
+                for (let pitch of ab) {
+                    if (pitch === 'B') stats.totalBalls++;
+                    else stats.totalStrikes++;
+                }
+                
+                // First pitch stats
+                if (ab.length > 0) {
+                    stats.firstPitchTotal++;
+                    if (ab[0] !== 'B') {
+                        stats.firstPitchStrikes++;
+                    }
+                }
+                
+                // 1-1 count stats
+                let balls = 0, strikes = 0;
+                for (let pitch of ab) {
+                    if (balls === 1 && strikes === 1) {
+                        stats.count11Total++;
+                        if (pitch !== 'B') stats.count11Strikes++;
+                        break;
+                    }
+                    
+                    if (pitch === 'B') balls++;
+                    else if (pitch === 'S' || pitch === 'K') strikes++;
+                    else if (pitch === 'F' && strikes < 2) strikes++;
+                }
+            }
+            
+            // Calculate percentages
+            const firstStrikePct = stats.firstPitchTotal > 0 
+                ? (stats.firstPitchStrikes / stats.firstPitchTotal * 100).toFixed(1) 
+                : 0;
+            const oneOnePct = stats.count11Total > 0 
+                ? (stats.count11Strikes / stats.count11Total * 100).toFixed(1) 
+                : 0;
+            const overallPct = stats.totalPitches > 0 
+                ? (stats.totalStrikes / stats.totalPitches * 100).toFixed(1) 
+                : 0;
+            
+            // Update display
+            document.getElementById('first-strike-pct').textContent = `${firstStrikePct}%`;
+            document.getElementById('one-one-pct').textContent = `${oneOnePct}%`;
+            document.getElementById('total-pitches').textContent = stats.totalPitches;
+            document.getElementById('overall-strike-pct').textContent = `${overallPct}%`;
+            document.getElementById('total-balls').textContent = stats.totalBalls;
+            document.getElementById('total-strikes').textContent = stats.totalStrikes;
+            
+            document.getElementById('detail-first-strike').textContent = 
+                `First Pitch Strikes: ${stats.firstPitchStrikes} of ${stats.firstPitchTotal} at-bats`;
+            document.getElementById('detail-one-one').textContent = 
+                `Strikes on 1-1 Count: ${stats.count11Strikes} of ${stats.count11Total} opportunities`;
+            document.getElementById('detail-at-bats').textContent = 
+                `Total At-Bats Analyzed: ${atBats.length}`;
+            
+            document.getElementById('stats-card').style.display = 'block';
+        }
+        
+        function clearAll() {
+            if (confirm('Clear all recorded at-bats?')) {
+                atBats = [];
+                renderAtBats();
+                document.getElementById('stats-card').style.display = 'none';
+            }
+        }
+        
+        function loadSampleData() {
+            atBats = [
+                ['S', 'B', 'F', 'X'],
+                ['B', 'S', 'X'],
+                ['B', 'S', 'B', 'B', 'X'],
+                ['S', 'S', 'K'],
+                ['B', 'S', 'F', 'F', 'S'],
+                ['S', 'X'],
+                ['B', 'B', 'S', 'S', 'X'],
+                ['S', 'B', 'B', 'X'],
+            ];
+            renderAtBats();
+            calculateStats();
+        }
+        
+        // Initialize
+        renderAtBats();
+    </script>
+</body>
+</html>
